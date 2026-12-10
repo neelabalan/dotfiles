@@ -6,7 +6,6 @@
     "profiles": {
         "workstation": [
             ".bashrc",
-            ".bash_profile",
             ".tmux.conf",
             ".haskeline",
             ".ruff.toml",
