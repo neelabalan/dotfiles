@@ -1,5 +1,5 @@
 {
-    "url": "git@github.com:neelabalan/dotfiles.git",
+    "url": "https://github.com/neelabalan/dotfiles.git",
     "branch": "master",
     "path": "~/code/neelabalan/dotfiles",
     "backup_path": "~/code/neelabalan/dotfiles/backup/",
