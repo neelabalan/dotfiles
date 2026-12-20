@@ -105,7 +105,7 @@ package "pi" version="1.7.0" {
     }
 }
 
-package "opencode" version="2.5.1" {
+package "opencode" version="2.6.4" {
     requires "node" "pnpm"
     install {
         run "pnpm add -g --allow-build=@opencode/cli @opencode/cli@$version"
