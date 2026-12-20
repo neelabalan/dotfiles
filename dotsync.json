@@ -13,6 +13,7 @@
             ".visidatarc",
             ".ipython",
             ".config/starship.toml",
+            ".config/dnv.kdl",
             ".config/nvim",
             ".config/zed",
             ".config/.ghc",
