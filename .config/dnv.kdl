@@ -83,10 +83,12 @@ package "nvm" version="v0.39.2" {
 
 package "node" version="22" {
     requires "nvm"
+    env "PATH" "$HOME/.nvm/current:$PATH"
     install {
         run #"""
             export NVM_DIR=$HOME/.nvm && \
-            source $NVM_DIR/nvm.sh && nvm install $version
+            source $NVM_DIR/nvm.sh && nvm install $version && \
+            ln -sfn "$(dirname "$(nvm which $version)")" "$HOME/.nvm/current"
             """#
     }
 }
