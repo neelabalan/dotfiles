@@ -19,7 +19,8 @@
             ".config/.ghc",
             ".config/kitty",
             ".config/mpv",
-            ".config/ranger"
+            ".config/ranger",
+            ".vscode.setting"
         ],
         "python-minimal": [
             ".bashrc",
