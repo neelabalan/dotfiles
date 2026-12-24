@@ -8,6 +8,17 @@
 // from the command palette or from `Zed` application menu.
 {
   "cli_default_open_behavior": "new_window",
+  // Extensions installed automatically by Zed on startup (macOS + Linux).
+  // Keep in sync with: ls ~/Library/Application Support/Zed/extensions/installed (mac)
+  //                    ls ~/.local/share/zed/extensions/installed (linux)
+  "auto_install_extensions": {
+    "dockerfile": true,
+    "html": true,
+    "kdl": true,
+    "toml": true,
+    "vscode-dark-plus": true,
+    "vscode-dark-polished": true
+  },
   "cursor_shape": "block",
   "buffer_line_height": "comfortable",
   "ui_font_weight": 450.0,
