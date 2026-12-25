@@ -4,7 +4,7 @@
     "path": "~/code/neelabalan/dotfiles",
     "backup_path": "~/code/neelabalan/dotfiles/backup/",
     "profiles": {
-        "workstation": [
+        "default": [
             ".bashrc",
             ".tmux.conf",
             ".haskeline",

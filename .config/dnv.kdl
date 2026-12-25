@@ -437,7 +437,7 @@ package "docker" version="28.3.3" {
     }
 }
 
-package "dotsync" version="0.0.4" {
+package "dotsync" version="0.0.7" {
     arch "x86_64" "linux-x86_64"
     arch "aarch64" "linux-aarch64"
     arch "darwin-aarch64" "darwin-aarch64"
@@ -450,9 +450,8 @@ package "dotsync" version="0.0.4" {
 package "dotfiles" {
     requires "dotsync" "ssh"
     install {
-        run "curl -fsSL https://raw.githubusercontent.com/neelabalan/dotfiles/refs/heads/master/dotsync.json -o $HOME/dotsync.json"
-        run "dotsync init --config $HOME/dotsync.json"
-        run "dotsync setup --profile workstation"
+        run "curl -fsSL https://raw.githubusercontent.com/neelabalan/dotfiles/refs/heads/master/dotsync.json -o $HOME/.config/dotsync.json"
+        run "dotsync init"
     }
 }
 
