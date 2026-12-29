@@ -475,29 +475,6 @@ package "mitmproxy-egress" {
     }
 }
 
-package "firewall-sandbox" {
-    requires "cleanup"
-    install {
-        run #"""
-            sudo dnf install -y iptables && \
-            sudo tee /usr/local/bin/setup-firewall > /dev/null <<'EOF'
-#!/bin/bash
-# Block SSH (port 22) outbound
-sudo iptables -A OUTPUT -p tcp --dport 22 -j DROP
-# Block other common remote access ports
-sudo iptables -A OUTPUT -p tcp --dport 23 -j DROP  # telnet
-sudo iptables -A OUTPUT -p tcp --dport 3389 -j DROP  # RDP
-# Allow loopback
-sudo iptables -A OUTPUT -o lo -j ACCEPT
-# Allow to egress proxy (will be resolved at runtime)
-sudo iptables -A OUTPUT -p tcp --dport 3013 -j ACCEPT
-EOF
-            sudo chmod +x /usr/local/bin/setup-firewall && \
-            sudo rm -rf /var/cache/dnf/*
-            """#
-    }
-}
-
 // SECTION: profiles  (named environments built from distros and packages)
 
 // profiles: named environments built from the distros and packages above
@@ -514,18 +491,11 @@ profile "workstation" distro="alma" arch="x86_64" user="blue" {
         "kubectl" "ipython" "ranger" "ssh" "docker" "dotfiles" "pi" "opencode"
 }
 
-profile "agent" distro="alma" arch="x86_64" user="blue" {
-    volume source="~/.ssh" target="/home/blue/.ssh" mode="ro"
-    packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
-        "ranger" "ssh" "dotfiles" "pi" "opencode"
-}
-
-profile "agent-sandbox" distro="alma" arch="x86_64" user="agent" {
-    command "/usr/local/bin/setup-firewall && bash"
-    run_args "--network agent-internal --cap-add=NET_ADMIN -e HTTP_PROXY=http://egress-proxy:3013 -e HTTPS_PROXY=http://egress-proxy:3013 -e http_proxy=http://egress-proxy:3013 -e https_proxy=http://egress-proxy:3013"
+profile "agents" distro="alma" arch="x86_64" user="agent" {
+    run_args "--network agent-internal -e HTTP_PROXY=http://egress-proxy:3013 -e HTTPS_PROXY=http://egress-proxy:3013 -e http_proxy=http://egress-proxy:3013 -e https_proxy=http://egress-proxy:3013"
     volume source="~/.ssh" target="/home/agent/.ssh" mode="ro"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
-        "ranger" "ssh" "dotfiles" "pi" "opencode" "firewall-sandbox"
+        "ranger" "ssh" "dotfiles" "pi" "opencode"
 }
 
 profile "egress-proxy" distro="alma-minimal" arch="x86_64" user="blue" {
