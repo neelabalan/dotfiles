@@ -39,7 +39,7 @@ distro "alma-minimal" {
     base-image "almalinux:9-minimal"
     install "sudo microdnf install -y"
     update "microdnf update -y"
-    packages "tar" "unzip" "zip" "git" "make" "gcc" "vim" "procps" "iproute" "openssh-server"
+    packages "tar" "unzip" "zip" "git" "make" "gcc" "gcc-c++" "vim" "procps" "iproute" "openssh-server"
     scripts {
         clean "dnf clean all"
         mirror "true"
