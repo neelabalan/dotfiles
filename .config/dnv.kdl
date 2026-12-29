@@ -461,6 +461,20 @@ package "cleanup" {
     }
 }
 
+package "mitmproxy-egress" {
+    requires "python" "uv"
+    install {
+        run #"""
+            git clone --branch dnv-agent-isolation --single-branch --depth 1 \
+                https://github.com/neelabalan/tools.git /tmp/tools && \
+            mkdir -p /opt/dnv /etc/dnv && \
+            cp /tmp/tools/dnv/egress/mitmproxy_egress.py /opt/dnv/ && \
+            cp /tmp/tools/dnv/egress/allowlist.json /etc/dnv/ && \
+            rm -rf /tmp/tools
+            """#
+    }
+}
+
 // SECTION: profiles  (named environments built from distros and packages)
 
 // profiles: named environments built from the distros and packages above
@@ -478,10 +492,16 @@ profile "workstation" distro="alma" arch="x86_64" user="blue" {
 }
 
 profile "agents" distro="alma" arch="x86_64" user="blue" {
-    run_args "--network ai-net"
+    run_args "--network agent-internal -e HTTP_PROXY=http://egress-proxy:8080 -e HTTPS_PROXY=http://egress-proxy:8080 -e http_proxy=http://egress-proxy:8080 -e https_proxy=http://egress-proxy:8080"
     volume source="~/.ssh" target="/home/blue/.ssh" mode="ro"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
         "ranger" "ssh" "dotfiles" "pi" "opencode"
+}
+
+profile "egress-proxy" distro="alma-minimal" arch="x86_64" user="blue" {
+    command "uv run /opt/dnv/mitmproxy_egress.py"
+    run_args "--network agent-internal --network bridge --network ai-net -p 8080:8080"
+    packages "mitmproxy-egress"
 }
 
 
