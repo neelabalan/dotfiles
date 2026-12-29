@@ -499,7 +499,7 @@ profile "agents" distro="alma" arch="x86_64" user="blue" {
 }
 
 profile "egress-proxy" distro="alma-minimal" arch="x86_64" user="blue" {
-    command "uv run $HOME/.local/share/dnv/mitmproxy_egress.py --allowlist $HOME/.config/dnv/allowlist.json"
+    command "uv run $HOME/.local/share/dnv/mitmproxy_egress.py --allowlist $HOME/.config/dnv/allowlist.json --listen-port 3013"
     run_args "--network agent-internal --network ai-net -p 3013:3013"
     packages "mitmproxy-egress"
 }
