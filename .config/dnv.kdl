@@ -492,7 +492,7 @@ profile "workstation" distro="alma" arch="x86_64" user="blue" {
 }
 
 profile "agents" distro="alma" arch="x86_64" user="blue" {
-    run_args "--network agent-internal -e HTTP_PROXY=http://egress-proxy:8888 -e HTTPS_PROXY=http://egress-proxy:8888 -e http_proxy=http://egress-proxy:8888 -e https_proxy=http://egress-proxy:8888"
+    run_args "--network agent-internal -e HTTP_PROXY=http://egress-proxy:3013 -e HTTPS_PROXY=http://egress-proxy:3013 -e http_proxy=http://egress-proxy:3013 -e https_proxy=http://egress-proxy:3013"
     volume source="~/.ssh" target="/home/blue/.ssh" mode="ro"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
         "ranger" "ssh" "dotfiles" "pi" "opencode"
@@ -500,7 +500,7 @@ profile "agents" distro="alma" arch="x86_64" user="blue" {
 
 profile "egress-proxy" distro="alma-minimal" arch="x86_64" user="blue" {
     command "uv run $HOME/.local/share/dnv/mitmproxy_egress.py --allowlist $HOME/.config/dnv/allowlist.json"
-    run_args "--network agent-internal --network ai-net -p 8888:8888"
+    run_args "--network agent-internal --network ai-net -p 3013:3013"
     packages "mitmproxy-egress"
 }
 
