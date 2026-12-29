@@ -500,7 +500,7 @@ profile "agents" distro="alma" arch="x86_64" user="blue" {
 
 profile "egress-proxy" distro="alma-minimal" arch="x86_64" user="blue" {
     command "uv run $HOME/.local/share/dnv/mitmproxy_egress.py --allowlist $HOME/.config/dnv/allowlist.json"
-    run_args "--network agent-internal --network bridge --network ai-net -p 8080:8080"
+    run_args "--network agent-internal --network ai-net -p 8080:8080"
     packages "mitmproxy-egress"
 }
 
