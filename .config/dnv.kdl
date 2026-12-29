@@ -467,9 +467,9 @@ package "mitmproxy-egress" {
         run #"""
             git clone --branch dnv-agent-isolation --single-branch --depth 1 \
                 https://github.com/neelabalan/tools.git /tmp/tools && \
-            mkdir -p /opt/dnv /etc/dnv && \
-            cp /tmp/tools/dnv/egress/mitmproxy_egress.py /opt/dnv/ && \
-            cp /tmp/tools/dnv/egress/allowlist.json /etc/dnv/ && \
+            mkdir -p $HOME/.local/share/dnv $HOME/.config/dnv && \
+            cp /tmp/tools/dnv/egress/mitmproxy_egress.py $HOME/.local/share/dnv/ && \
+            cp /tmp/tools/dnv/egress/allowlist.json $HOME/.config/dnv/ && \
             rm -rf /tmp/tools
             """#
     }
@@ -499,7 +499,7 @@ profile "agents" distro="alma" arch="x86_64" user="blue" {
 }
 
 profile "egress-proxy" distro="alma-minimal" arch="x86_64" user="blue" {
-    command "uv run /opt/dnv/mitmproxy_egress.py"
+    command "uv run $HOME/.local/share/dnv/mitmproxy_egress.py --allowlist $HOME/.config/dnv/allowlist.json"
     run_args "--network agent-internal --network bridge --network ai-net -p 8080:8080"
     packages "mitmproxy-egress"
 }
