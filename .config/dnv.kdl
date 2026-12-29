@@ -492,8 +492,14 @@ profile "workstation" distro="alma" arch="x86_64" user="blue" {
 }
 
 profile "agents" distro="alma" arch="x86_64" user="agent" {
-    run_args "--network agent-internal -e HTTP_PROXY=http://egress-proxy:3013 -e HTTPS_PROXY=http://egress-proxy:3013 -e http_proxy=http://egress-proxy:3013 -e https_proxy=http://egress-proxy:3013"
+    run_args "--network ai-net"
     volume source="~/.ssh" target="/home/agent/.ssh" mode="ro"
+    packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
+        "ranger" "ssh" "dotfiles" "pi" "opencode"
+}
+
+profile "agent-sandbox" distro="alma" arch="x86_64" user="agent" {
+    run_args "--network agent-internal --cap-drop=ALL --security-opt no-new-privileges=true -e HTTP_PROXY=http://egress-proxy:3013 -e HTTPS_PROXY=http://egress-proxy:3013 -e http_proxy=http://egress-proxy:3013 -e https_proxy=http://egress-proxy:3013"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
         "ranger" "ssh" "dotfiles" "pi" "opencode"
 }
