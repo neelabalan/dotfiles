@@ -36,7 +36,7 @@ distro "alma" {
 }
 
 distro "alma-minimal" {
-    base-image "almalinux:9-minimal"
+    base-image "almalinux:10.3-minimal"
     install "sudo microdnf install -y"
     update "microdnf update -y"
     packages "tar" "unzip" "zip" "git" "make" "gcc" "gcc-c++" "vim" "procps" "iproute" "openssh-server"
@@ -491,9 +491,8 @@ profile "workstation" distro="alma" arch="x86_64" user="blue" {
         "kubectl" "ipython" "ranger" "ssh" "docker" "dotfiles" "pi" "opencode"
 }
 
-profile "agents" distro="alma" arch="x86_64" user="agent" {
+profile "agents" distro="alma" arch="x86_64" user="blue" {
     run_args "--network ai-net"
-    volume source="~/.ssh" target="/home/agent/.ssh" mode="ro"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
         "ranger" "ssh" "dotfiles" "pi" "opencode"
 }
@@ -501,7 +500,7 @@ profile "agents" distro="alma" arch="x86_64" user="agent" {
 profile "agent-sandbox" distro="alma" arch="x86_64" user="agent" {
     run_args "--network agent-internal --cap-drop=ALL --security-opt no-new-privileges=true -e HTTP_PROXY=http://egress-proxy:3013 -e HTTPS_PROXY=http://egress-proxy:3013 -e http_proxy=http://egress-proxy:3013 -e https_proxy=http://egress-proxy:3013"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
-        "ranger" "ssh" "dotfiles" "pi" "opencode"
+        "ranger" "dotfiles" "pi" "opencode"
 }
 
 profile "egress-proxy" distro="alma-minimal" arch="x86_64" user="blue" {
