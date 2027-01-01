@@ -14,6 +14,7 @@
             ".ipython",
             ".config/starship.toml",
             ".config/dnv.kdl",
+            ".config/pynb.json",
             ".config/nvim",
             ".config/zed",
             ".config/.ghc",
