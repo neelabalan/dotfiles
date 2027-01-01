@@ -32,6 +32,11 @@ export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quo
 export VISUAL=vim
 export EDITOR=vim
 
+# secrets and tokens
+if [ -f "$HOME/.secrets/gh_token" ]; then
+    export GH_TOKEN=$(cat "$HOME/.secrets/gh_token")
+fi
+
 export NVM_DIR="$HOME/.nvm"
 
 # lazy load NVM - only load when node/npm/nvm is actually used

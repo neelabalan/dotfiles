@@ -413,6 +413,20 @@ package "kubectl" version="v1.33.1" {
     }
 }
 
+package "gh" version="2.107.0" {
+    arch "x86_64" "linux_amd64"
+    arch "aarch64" "linux_arm64"
+    arch "darwin-aarch64" "macOS_arm64"
+    install {
+        run #"""
+            curl -LO https://github.com/cli/cli/releases/download/v$version/gh_${version}_${arch}.tar.gz && \
+            tar -xzf gh_${version}_${arch}.tar.gz && \
+            mv gh_${version}_${arch}/bin/gh $HOME/.local/bin/ && \
+            rm -rf gh_${version}_${arch}*
+            """#
+    }
+}
+
 // WARNING: `copy` bakes the files below into the image layers. Anyone with the image
 // can extract the private key. This is an accepted risk for this package; do not
 // copy secrets into images you share or push to a registry.
@@ -486,24 +500,30 @@ package "mitmproxy-egress" {
 
 
 profile "workstation" distro="alma" arch="x86_64" user="blue" {
-    volumes "~/.ssh:/home/blue/.ssh:ro"
+    volumes "~/.ssh:/home/blue/.ssh:ro" \
+        "~/.secrets/gh_token:/home/blue/.secrets/gh_token:ro"
     packages "python" "node" "rust" "go" "sdkman" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
-        "kubectl" "ipython" "ranger" "ssh" "docker" "dotfiles" "pi" "opencode"
+        "kubectl" "ipython" "ranger" "ssh" "docker" "dotfiles" "pi" "opencode" "gh"
 }
 
 profile "agents" distro="alma" arch="x86_64" user="blue" {
     networks "ai-net"
+    volumes "~/.secrets/gh_token:/home/blue/.secrets/gh_token:ro"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
-        "ranger" "ssh" "dotfiles" "pi" "opencode"
+        "ranger" "ssh" "dotfiles" "pi" "opencode" "gh"
 }
 
 profile "agent-sandbox" distro="alma" arch="x86_64" user="agent" {
     networks "agent-internal"
     cap_drop "ALL"
     security_opt "no-new-privileges=true"
-    environment "HTTP_PROXY=http://egress-proxy:3013" "HTTPS_PROXY=http://egress-proxy:3013" "http_proxy=http://egress-proxy:3013" "https_proxy=http://egress-proxy:3013"
+    volumes "~/.secrets/gh_token:/home/agent/.secrets/gh_token:ro"
+    environment "HTTP_PROXY=http://egress-proxy:3013" \
+        "HTTPS_PROXY=http://egress-proxy:3013" \
+        "http_proxy=http://egress-proxy:3013" \
+        "https_proxy=http://egress-proxy:3013"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
-        "ranger" "dotfiles" "pi" "opencode"
+        "ranger" "dotfiles" "pi" "opencode" "gh"
     service "egress-proxy" {
         profile "egress-proxy"
     }
