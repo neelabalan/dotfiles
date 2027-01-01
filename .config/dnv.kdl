@@ -479,7 +479,7 @@ package "mitmproxy-egress" {
     requires "python" "uv"
     install {
         run #"""
-            git clone --branch dnv-agent-isolation --single-branch --depth 1 \
+            git clone --depth 1 \
                 https://github.com/neelabalan/tools.git /tmp/tools && \
             mkdir -p $HOME/.local/share/dnv $HOME/.config/dnv && \
             cp /tmp/tools/dnv/egress/mitmproxy_egress.py $HOME/.local/share/dnv/ && \
