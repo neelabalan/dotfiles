@@ -1,6 +1,6 @@
 {
     "url": "https://github.com/neelabalan/dotfiles.git",
-    "branch": "master",
+    "branch": "add-gh-cli",
     "path": "~/code/neelabalan/dotfiles",
     "backup_path": "~/code/neelabalan/dotfiles/backup/",
     "profiles": {
