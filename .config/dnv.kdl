@@ -479,52 +479,59 @@ package "mitmproxy-egress" {
 
 // profiles: named environments built from the distros and packages above
 //
-// profile   distro, arch, user, ports, volumes, packages
-// run_args  extra args appended to the container engine run command; repeatable,
-//           applied in order. Space-separated string on one line, e.g.
-//               run_args "--device /dev/kvm --privileged"
+// profile   distro, arch, user, packages
+// fields    compose service fields declared directly: ports, networks,
+//           environment, volumes, cap_drop, security_opt, restart,
+//           working_dir, network_mode, privileged
 
 
 profile "workstation" distro="alma" arch="x86_64" user="blue" {
-    volume source="~/.ssh" target="/home/blue/.ssh" mode="ro"
+    volumes "~/.ssh:/home/blue/.ssh:ro"
     packages "python" "node" "rust" "go" "sdkman" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
         "kubectl" "ipython" "ranger" "ssh" "docker" "dotfiles" "pi" "opencode"
 }
 
 profile "agents" distro="alma" arch="x86_64" user="blue" {
-    run_args "--network ai-net"
+    networks "ai-net"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
         "ranger" "ssh" "dotfiles" "pi" "opencode"
 }
 
 profile "agent-sandbox" distro="alma" arch="x86_64" user="agent" {
-    run_args "--network agent-internal --cap-drop=ALL --security-opt no-new-privileges=true -e HTTP_PROXY=http://egress-proxy:3013 -e HTTPS_PROXY=http://egress-proxy:3013 -e http_proxy=http://egress-proxy:3013 -e https_proxy=http://egress-proxy:3013"
+    networks "agent-internal"
+    cap_drop "ALL"
+    security_opt "no-new-privileges=true"
+    environment "HTTP_PROXY=http://egress-proxy:3013" "HTTPS_PROXY=http://egress-proxy:3013" "http_proxy=http://egress-proxy:3013" "https_proxy=http://egress-proxy:3013"
     packages "python" "node" "rust" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
         "ranger" "dotfiles" "pi" "opencode"
+    service "egress-proxy" {
+        profile "egress-proxy"
+    }
 }
 
 profile "egress-proxy" distro="alma-minimal" arch="x86_64" user="blue" {
     command "uv run $HOME/.local/share/dnv/mitmproxy_egress.py --allowlist $HOME/.config/dnv/allowlist.json --listen-port 3013"
-    run_args "--network agent-internal --network ai-net -p 3013:3013"
+    networks "agent-internal" "ai-net"
+    ports "3013:3013"
     packages "mitmproxy-egress"
 }
 
 
 
 profile "workstation-arm" distro="alma" arch="aarch64" user="blue" {
-    volume source="~/.ssh" target="/home/blue/.ssh" mode="ro"
+    volumes "~/.ssh:/home/blue/.ssh:ro"
     packages "python" "node" "rust" "go" "sdkman" "neovim" "starship" "fzf" "ripgrep" "tokei" "eza" \
         "kubectl" "ipython" "ranger" "ssh" "docker" "dotfiles"
 }
 
 profile "python-minimal" distro="alma" arch="x86_64" user="blue" {
-    expose 8000
-    volume source="~/code" target="/home/blue/code" mode="rw"
+    ports "8000:8000"
+    volumes "~/code:/home/blue/code:rw"
     packages "python" "fzf" "ripgrep" "ipython" "dotfiles"
 }
 
 profile "python-minimal-arm" distro="alma" arch="aarch64" user="blue" {
-    expose 8000
-    volume source="~/code" target="/home/blue/code" mode="rw"
+    ports "8000:8000"
+    volumes "~/code:/home/blue/code:rw"
     packages "python" "fzf" "ripgrep" "ipython" "dotfiles"
 }
